@@ -17,6 +17,10 @@ export function createApp(db) {
   const app = express();
 
   app.disable('x-powered-by');
+  // Zapytania przychodzą przez proxy Next.js (localhost / sieć Dockera). Ufamy nagłówkowi
+  // X-Forwarded-For tylko od takich adresów – dzięki temu limit logowań liczy się osobno
+  // dla każdego użytkownika, a nie wspólnie dla wszystkich.
+  app.set('trust proxy', 'loopback, uniquelocal');
   app.use(helmet()); // bezpieczne nagłówki HTTP
   app.use(cors({ origin: config.corsOrigin })); // tylko nasz frontend
   app.use(express.json({ limit: '50kb' })); // limit rozmiaru żądania

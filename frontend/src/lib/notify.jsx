@@ -1,3 +1,4 @@
+'use client';
 // Powiadomienia (snackbar) dostępne z każdego miejsca: const notify = useNotify(); notify('Zapisano!')
 import { createContext, useContext, useState, useCallback } from 'react';
 import { Snackbar, Alert } from '@mui/material';
@@ -30,3 +31,20 @@ export function NotifyProvider({ children }) {
 }
 
 export const useNotify = () => useContext(NotifyContext);
+
+// Owija akcję (np. zapis, usunięcie) – jeśli się nie uda, użytkownik dostaje komunikat błędu
+export function useSafeAction() {
+  const notify = useNotify();
+  return useCallback(
+    (fn) =>
+      async (...args) => {
+        try {
+          return await fn(...args);
+        } catch (e) {
+          notify(e?.message || 'Coś poszło nie tak', 'error');
+          return undefined;
+        }
+      },
+    [notify]
+  );
+}

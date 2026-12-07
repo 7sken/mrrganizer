@@ -1,6 +1,9 @@
 // Schematy walidacji (Zod) dla wszystkich zasobów API.
 import { z } from 'zod';
 
+// Domyślne komunikaty błędów Zod po polsku (np. "Nieprawidłowa opcja: oczekiwano jednej z wartości…")
+z.config(z.locales.pl());
+
 const date = z
   .string()
   .regex(/^\d{4}-\d{2}-\d{2}$/, 'Data w formacie RRRR-MM-DD');
@@ -36,7 +39,7 @@ export const catSchema = z.object({
 export const foodSchema = z.object({
   brand: z.string().trim().min(1, 'Podaj markę').max(50),
   flavor: z.string().trim().min(1, 'Podaj smak').max(60),
-  type: z.enum(['mokra', 'sucha', 'przysmak']),
+  type: z.enum(['mokra', 'sucha', 'przysmak'], { error: 'Rodzaj karmy: mokra, sucha lub przysmak' }),
   weight_g: z.number().int().positive().max(20000).default(85),
   quantity: z.number().int().min(0).max(9999).default(0),
   min_quantity: z.number().int().min(0).max(999).default(2),

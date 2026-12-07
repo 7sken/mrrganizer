@@ -1,3 +1,4 @@
+'use client';
 // Zadania (to-do) + automatyczna lista zakupów z tego, co się kończy.
 import { useState } from 'react';
 import {
@@ -10,29 +11,30 @@ import ShoppingCartCheckoutRoundedIcon from '@mui/icons-material/ShoppingCartChe
 import NotificationsOffRoundedIcon from '@mui/icons-material/NotificationsOffRounded';
 import CatFace from '../components/CatFace.jsx';
 import FoodIcon from '../components/FoodIcon.jsx';
-import { PageHeader, SectionCard } from '../components/common.jsx';
+import { PageHeader, SectionCard, ErrorState } from '../components/common.jsx';
 import { useData } from '../lib/useData.js';
 import { api } from '../lib/api.js';
-import { useNotify } from '../lib/notify.jsx';
+import { useNotify, useSafeAction } from '../lib/notify.jsx';
 import { TASK_CATEGORIES, relativeDays, todayIso } from '../lib/utils.js';
 
 const EMPTY_TASK = { title: '', category: 'inne', due_date: '', cat_id: '' };
 
-export default function TasksPage() {
-  const { data: tasks, loading, reload } = useData('/tasks', []);
+export default function TasksView() {
+  const { data: tasks, loading, error: loadError, reload } = useData('/tasks', []);
   const { data: shopping, reload: reloadShopping } = useData('/foods/shopping-list', []);
   const { data: cats } = useData('/cats', []);
   const [form, setForm] = useState(EMPTY_TASK);
   const [error, setError] = useState('');
   const [filter, setFilter] = useState('todo');
   const notify = useNotify();
+  const safe = useSafeAction();
   const today = todayIso();
 
   const catById = Object.fromEntries(cats.map((c) => [c.id, c]));
   const visible = tasks.filter((t) => (filter === 'todo' ? !t.done : t.done));
   const total = shopping.reduce((s, f) => s + (f.price || 0) * f.to_buy, 0);
 
-  const add = async (e) => {
+  const add = safe(async (e) => {
     e.preventDefault();
     if (!form.title.trim()) return setError('Wpisz, co trzeba zrobić');
     setError('');
@@ -45,32 +47,33 @@ export default function TasksPage() {
     setForm(EMPTY_TASK);
     notify('Dodano zadanie ✍️');
     reload();
-  };
+  });
 
-  const toggle = async (task) => {
+  const toggle = safe(async (task) => {
     await api.patch(`/tasks/${task.id}/toggle`);
     if (!task.done) notify('Zrobione! Kot jest z Ciebie dumny 😸');
     reload();
-  };
+  });
 
-  const remove = async (task) => {
+  const remove = safe(async (task) => {
     await api.del(`/tasks/${task.id}`);
     reload();
-  };
+  });
 
-  const bought = async (food) => {
+  const bought = safe(async (food) => {
     await api.patch(`/foods/${food.id}/quantity`, { change: food.to_buy });
     notify(`+${food.to_buy} × ${food.brand} ${food.flavor} w spiżarni 🛒`);
     reloadShopping();
-  };
+  });
 
-  const skip = async (food) => {
+  const skip = safe(async (food) => {
     await api.patch(`/foods/${food.id}/active`, { active: false });
     notify(`${food.brand} ${food.flavor}: nie kupuję, wyciszone 🔕`, 'info');
     reloadShopping();
-  };
+  });
 
   if (loading) return <LinearProgress />;
+  if (loadError) return <ErrorState message={loadError} onRetry={reload} />;
 
   return (
     <>

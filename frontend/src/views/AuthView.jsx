@@ -1,3 +1,4 @@
+'use client';
 // Ekran logowania / rejestracji. Kot zasłania oczy łapkami, gdy wpisujesz hasło 🙈
 import { useState } from 'react';
 import { Box, Card, CardContent, Tabs, Tab, TextField, Button, Typography, Alert, Stack, Link } from '@mui/material';
@@ -17,7 +18,7 @@ export function validateAuth(mode, form) {
   return errors;
 }
 
-export default function AuthPage() {
+export default function AuthView() {
   const { login, register } = useAuth();
   const [mode, setMode] = useState('login');
   const [form, setForm] = useState({ email: '', name: '', password: '' });

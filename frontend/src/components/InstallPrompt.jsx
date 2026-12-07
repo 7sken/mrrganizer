@@ -1,3 +1,4 @@
+'use client';
 // Baner "Dodaj na ekran telefonu" (PWA).
 //  - iPhone/iPad (Safari): instrukcja "Udostępnij → Do ekranu początkowego" (iOS nie ma przycisku instalacji),
 //  - Android/Chrome/Edge: przycisk "Zainstaluj" (zdarzenie beforeinstallprompt).

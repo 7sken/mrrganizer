@@ -1,3 +1,4 @@
+'use client';
 // Hook do pobierania danych z API: const { data, loading, error, reload } = useData('/cats')
 import { useCallback, useEffect, useState } from 'react';
 import { api } from './api.js';

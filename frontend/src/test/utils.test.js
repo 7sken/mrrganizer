@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { addDays, startOfWeek, relativeDays, foodStatus, catAge, randomAvatar, PATTERNS, formatRating } from '../lib/utils.js';
-import { validateAuth } from '../pages/AuthPage.jsx';
+import { validateAuth } from '../views/AuthView.jsx';
 import { validateFood } from '../components/FoodDialog.jsx';
 import { brandColor } from '../components/FoodIcon.jsx';
 

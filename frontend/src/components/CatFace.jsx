@@ -1,3 +1,4 @@
+'use client';
 // Interaktywna kocia mordka rysowana w SVG.
 //  - oczy śledzą kursor, kot co jakiś czas mruga,
 //  - kliknięcie = głaskanie: serduszka + "mrrr",

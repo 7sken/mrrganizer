@@ -1,15 +1,17 @@
+'use client';
 // Pulpit: kot z humorem zależnym od stanu spiżarni, dzisiejsze posiłki, alerty i zadania.
-import { useNavigate } from 'react-router-dom';
+import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 import {
   Box, Card, CardContent, Typography, Chip, Checkbox, List, ListItem, ListItemIcon,
   ListItemText, Button, Stack, LinearProgress, Alert,
 } from '@mui/material';
 import CatFace from '../components/CatFace.jsx';
-import { SectionCard } from '../components/common.jsx';
+import { SectionCard, ErrorState } from '../components/common.jsx';
 import { useData } from '../lib/useData.js';
 import { api } from '../lib/api.js';
 import { useAuth } from '../lib/auth.jsx';
-import { useNotify } from '../lib/notify.jsx';
+import { useNotify, useSafeAction } from '../lib/notify.jsx';
 import { todayIso, relativeDays, TASK_CATEGORIES, formatDate, formatRating } from '../lib/utils.js';
 
 export const MOOD_TEXT = {
@@ -30,25 +32,27 @@ function StatTile({ label, value, emoji, onClick }) {
   );
 }
 
-export default function DashboardPage() {
+export default function DashboardView() {
   const { user } = useAuth();
-  const navigate = useNavigate();
+  const router = useRouter();
+  const navigate = (path) => router.push(path);
   const notify = useNotify();
+  const safe = useSafeAction();
   const today = todayIso();
   const { data, loading, error, reload } = useData(`/dashboard?today=${today}`);
   const { data: cats } = useData('/cats', []);
 
   if (loading) return <LinearProgress />;
-  if (error) return <Alert severity="error">{error}</Alert>;
+  if (error) return <ErrorState message={error} onRetry={reload} />;
 
   const mood = MOOD_TEXT[data.mood];
   const catById = Object.fromEntries((cats || []).map((c) => [c.id, c]));
 
-  const serve = async (meal) => {
+  const serve = safe(async (meal) => {
     await api.patch(`/meals/${meal.id}/serve`);
     notify(meal.served ? 'Cofnięto' : `${meal.cat_name} nakarmiony! 😻`);
     reload();
-  };
+  });
 
   return (
     <Stack spacing={3}>
@@ -60,7 +64,10 @@ export default function DashboardPage() {
               cats.slice(0, 3).map((c) => (
                 <Box key={c.id} sx={{ textAlign: 'center' }}>
                   <CatFace avatar={c.avatar} mood={data.mood} size={cats.length > 1 ? 130 : 170} name={c.name} />
-                  <Typography sx={{ fontWeight: 800 }}>{c.name}</Typography>
+                  <Typography component={Link} href={`/koty/${c.id}`}
+                    sx={{ fontWeight: 800, color: 'inherit', textDecoration: 'none', '&:hover': { textDecoration: 'underline' } }}>
+                    {c.name}
+                  </Typography>
                 </Box>
               ))
             ) : (

@@ -1,5 +1,7 @@
+'use client';
 // Układ strony: górny pasek z nawigacją (desktop) i dolna nawigacja (telefon).
-import { useLocation, useNavigate } from 'react-router-dom';
+import { usePathname, useRouter } from 'next/navigation';
+import Link from 'next/link';
 import {
   AppBar, Toolbar, Box, Tabs, Tab, Typography, IconButton, Tooltip,
   BottomNavigation, BottomNavigationAction, Paper, Container,
@@ -10,6 +12,7 @@ import KitchenRoundedIcon from '@mui/icons-material/KitchenRounded';
 import CalendarMonthRoundedIcon from '@mui/icons-material/CalendarMonthRounded';
 import ChecklistRoundedIcon from '@mui/icons-material/ChecklistRounded';
 import LogoutRoundedIcon from '@mui/icons-material/LogoutRounded';
+import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 import { useAuth } from '../lib/auth.jsx';
 import { APP_NAME } from '../lib/config.js';
 import CatFace from './CatFace.jsx';
@@ -25,9 +28,12 @@ export const NAV = [
 
 export default function Layout({ children }) {
   const { user, logout } = useAuth();
-  const location = useLocation();
-  const navigate = useNavigate();
-  const current = NAV.find((n) => n.path === location.pathname)?.path ?? '/';
+  const pathname = usePathname();
+  const router = useRouter();
+  const navigate = (path) => router.push(path);
+  // /koty/3 podświetla zakładkę "Koty"
+  const current =
+    NAV.find((n) => (n.path === '/' ? pathname === '/' : pathname.startsWith(n.path)))?.path ?? false;
 
   return (
     <Box sx={{ minHeight: '100vh', pb: { xs: 'calc(80px + env(safe-area-inset-bottom))', md: 4 } }}>
@@ -53,6 +59,11 @@ export default function Layout({ children }) {
           <Typography sx={{ display: { xs: 'none', sm: 'block' }, fontWeight: 700, color: 'text.secondary' }}>
             Cześć, {user.name}!
           </Typography>
+          <Tooltip title="O aplikacji">
+            <IconButton component={Link} href="/o-aplikacji" aria-label="O aplikacji">
+              <InfoOutlinedIcon />
+            </IconButton>
+          </Tooltip>
           <Tooltip title="Wyloguj">
             <IconButton onClick={logout} aria-label="Wyloguj">
               <LogoutRoundedIcon />
@@ -66,7 +77,7 @@ export default function Layout({ children }) {
       </Container>
 
       <Paper elevation={8} sx={{ position: 'fixed', bottom: 0, left: 0, right: 0, display: { xs: 'block', md: 'none' }, zIndex: 10, borderRadius: '20px 20px 0 0', pb: 'env(safe-area-inset-bottom)' }}>
-        <BottomNavigation value={current} onChange={(_, v) => navigate(v)} showLabels sx={{ borderRadius: '20px 20px 0 0' }}>
+        <BottomNavigation value={current || null} onChange={(_, v) => navigate(v)} showLabels sx={{ borderRadius: '20px 20px 0 0' }}>
           {NAV.map((n) => (
             <BottomNavigationAction key={n.path} value={n.path} label={n.label} icon={n.icon} sx={{ minWidth: 0 }} />
           ))}

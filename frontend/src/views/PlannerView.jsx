@@ -1,3 +1,4 @@
+'use client';
 // Planer karmienia: tydzień × koty × (rano, wieczór). "Losuj menu" układa plan sam.
 import { useState } from 'react';
 import {
@@ -10,10 +11,10 @@ import CasinoRoundedIcon from '@mui/icons-material/CasinoRounded';
 import AddRoundedIcon from '@mui/icons-material/AddRounded';
 import CatFace from '../components/CatFace.jsx';
 import FoodIcon from '../components/FoodIcon.jsx';
-import { PageHeader, EmptyState } from '../components/common.jsx';
+import { PageHeader, EmptyState, ErrorState } from '../components/common.jsx';
 import { useData } from '../lib/useData.js';
 import { api } from '../lib/api.js';
-import { useNotify } from '../lib/notify.jsx';
+import { useNotify, useSafeAction } from '../lib/notify.jsx';
 import { todayIso, startOfWeek, addDays, formatDay, formatDate } from '../lib/utils.js';
 
 const SLOTS = [
@@ -57,18 +58,19 @@ function MealCell({ meal, onPick, onServe, isToday }) {
   );
 }
 
-export default function PlannerPage() {
+export default function PlannerView() {
   const today = todayIso();
   const [weekStart, setWeekStart] = useState(startOfWeek(today));
   const weekEnd = addDays(weekStart, 6);
   const days = Array.from({ length: 7 }, (_, i) => addDays(weekStart, i));
 
-  const { data: meals, loading, reload } = useData(`/meals?start=${weekStart}&end=${weekEnd}`, []);
-  const { data: cats, loading: catsLoading } = useData('/cats', []);
+  const { data: meals, loading, error, reload } = useData(`/meals?start=${weekStart}&end=${weekEnd}`, []);
+  const { data: cats, loading: catsLoading, error: catsError } = useData('/cats', []);
   const { data: foods, reload: reloadFoods } = useData('/foods', []);
   const [menu, setMenu] = useState(null); // { anchor, cat, date, slot }
   const [busy, setBusy] = useState(false);
   const notify = useNotify();
+  const safe = useSafeAction();
 
   const mealFor = (catId, date, slot) => meals.find((m) => m.cat_id === catId && m.date === date && m.slot === slot);
 
@@ -88,28 +90,29 @@ export default function PlannerPage() {
     }
   };
 
-  const pickFood = async (food) => {
+  const pickFood = safe(async (food) => {
     const { cat, date, slot } = menu;
     setMenu(null);
     await api.post('/meals', { cat_id: cat.id, food_id: food.id, date, slot });
     reload();
-  };
+  });
 
-  const removeMeal = async () => {
+  const removeMeal = safe(async () => {
     const meal = mealFor(menu.cat.id, menu.date, menu.slot);
     setMenu(null);
     if (meal) await api.del(`/meals/${meal.id}`);
     reload();
-  };
+  });
 
-  const serve = async (meal) => {
+  const serve = safe(async (meal) => {
     await api.patch(`/meals/${meal.id}/serve`);
     if (!meal.served) notify(`${meal.cat_name} wcina ${meal.flavor} 😋`);
     reload();
     reloadFoods();
-  };
+  });
 
   if (loading || catsLoading) return <LinearProgress />;
+  if (error || catsError) return <ErrorState message={error || catsError} onRetry={reload} />;
 
   return (
     <>

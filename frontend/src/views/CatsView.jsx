@@ -1,3 +1,4 @@
+'use client';
 // Lista kotów z interaktywnymi awatarami + kreator wyglądu.
 import { useState } from 'react';
 import { Box, Card, CardContent, Typography, Button, IconButton, Chip, Stack, LinearProgress, Tooltip } from '@mui/material';
@@ -6,17 +7,19 @@ import EditRoundedIcon from '@mui/icons-material/EditRounded';
 import DeleteOutlineRoundedIcon from '@mui/icons-material/DeleteOutlineRounded';
 import CatFace from '../components/CatFace.jsx';
 import CatEditor from '../components/CatEditor.jsx';
-import { PageHeader, EmptyState } from '../components/common.jsx';
+import { PageHeader, EmptyState, ErrorState } from '../components/common.jsx';
 import { useData } from '../lib/useData.js';
 import { api } from '../lib/api.js';
-import { useNotify } from '../lib/notify.jsx';
+import { useNotify, useSafeAction } from '../lib/notify.jsx';
+import Link from 'next/link';
 import { catAge, PATTERNS, ACCESSORIES } from '../lib/utils.js';
 
-export default function CatsPage() {
-  const { data: cats, loading, reload } = useData('/cats', []);
+export default function CatsView() {
+  const { data: cats, loading, error, reload } = useData('/cats', []);
   const [editor, setEditor] = useState({ open: false, cat: null });
   const [pets, setPets] = useState({});
   const notify = useNotify();
+  const safe = useSafeAction();
 
   const save = async (body) => {
     if (editor.cat) await api.put(`/cats/${editor.cat.id}`, body);
@@ -26,14 +29,15 @@ export default function CatsPage() {
     reload();
   };
 
-  const remove = async (cat) => {
+  const remove = safe(async (cat) => {
     if (!window.confirm(`Na pewno usunąć ${cat.name}? Plan karmienia i oceny tego kota też znikną.`)) return;
     await api.del(`/cats/${cat.id}`);
     notify('Usunięto kota', 'info');
     reload();
-  };
+  });
 
   if (loading) return <LinearProgress />;
+  if (error) return <ErrorState message={error} onRetry={reload} />;
 
   return (
     <>
@@ -58,7 +62,9 @@ export default function CatsPage() {
                 </Box>
                 <CatFace avatar={cat.avatar} size={170} name={cat.name}
                   onPet={() => setPets((p) => ({ ...p, [cat.id]: (p[cat.id] || 0) + 1 }))} />
-                <Typography variant="h5">{cat.name}</Typography>
+                <Typography variant="h5" component={Link} href={`/koty/${cat.id}`} sx={{ textDecoration: 'none' }}>
+                  {cat.name}
+                </Typography>
                 <Stack direction="row" spacing={1} sx={{ flexWrap: 'wrap', justifyContent: 'center', rowGap: 1 }}>
                   {cat.birth_date && <Chip size="small" label={`🎂 ${catAge(cat.birth_date)}`} />}
                   {cat.weight_kg && <Chip size="small" label={`⚖️ ${cat.weight_kg} kg`} />}
@@ -67,6 +73,7 @@ export default function CatsPage() {
                     <Chip size="small" variant="outlined" label={ACCESSORIES.find((a) => a.value === cat.avatar.accessory)?.label} />
                   )}
                 </Stack>
+                <Button component={Link} href={`/koty/${cat.id}`} size="small">Szczegóły →</Button>
                 <Typography variant="caption" color="text.secondary">
                   {pets[cat.id] ? `Pogłaskany ${pets[cat.id]}× w tej sesji 💕` : 'Jeszcze nie pogłaskany…'}
                 </Typography>

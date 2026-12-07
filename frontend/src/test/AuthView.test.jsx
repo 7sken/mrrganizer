@@ -2,12 +2,12 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { AuthProvider } from '../lib/auth.jsx';
-import AuthPage from '../pages/AuthPage.jsx';
+import AuthView from '../views/AuthView.jsx';
 
 const renderPage = () =>
   render(
     <AuthProvider>
-      <AuthPage />
+      <AuthView />
     </AuthProvider>
   );
 

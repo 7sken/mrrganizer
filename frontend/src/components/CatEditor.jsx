@@ -1,3 +1,4 @@
+'use client';
 // Kreator kota: imię, dane i wygląd z podglądem na żywo.
 import { useEffect, useState } from 'react';
 import {

@@ -1,3 +1,4 @@
+'use client';
 // Ikonka karmy w SVG: puszka (mokra), worek (sucha), rybka (przysmak).
 // Kolor etykiety wyliczany z nazwy marki – każda marka ma "swój" kolor.
 

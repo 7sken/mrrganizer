@@ -1,3 +1,4 @@
+'use client';
 // Spiżarnia: karmy, stan (+/-), daty ważności i oceny kotów 🙀 😼 😻
 import { useMemo, useState } from 'react';
 import {
@@ -14,10 +15,10 @@ import SearchRoundedIcon from '@mui/icons-material/SearchRounded';
 import FoodIcon from '../components/FoodIcon.jsx';
 import FoodDialog from '../components/FoodDialog.jsx';
 import CatFace from '../components/CatFace.jsx';
-import { PageHeader, EmptyState } from '../components/common.jsx';
+import { PageHeader, EmptyState, ErrorState } from '../components/common.jsx';
 import { useData } from '../lib/useData.js';
 import { api } from '../lib/api.js';
-import { useNotify } from '../lib/notify.jsx';
+import { useNotify, useSafeAction } from '../lib/notify.jsx';
 import { foodStatus, formatDate, relativeDays, RATINGS, FOOD_TYPES } from '../lib/utils.js';
 
 const STATUS = {
@@ -53,14 +54,15 @@ function RatingRow({ cat, value, onRate }) {
   );
 }
 
-export default function PantryPage() {
-  const { data: foods, setData: setFoods, loading, reload } = useData('/foods', []);
+export default function PantryView() {
+  const { data: foods, setData: setFoods, loading, error, reload } = useData('/foods', []);
   const { data: cats } = useData('/cats', []);
   const [type, setType] = useState('all');
   const [q, setQ] = useState('');
   const [hideInactive, setHideInactive] = useState(false);
   const [dialog, setDialog] = useState({ open: false, food: null });
   const notify = useNotify();
+  const safe = useSafeAction();
 
   const visible = useMemo(() => {
     const query = q.trim().toLowerCase();
@@ -75,17 +77,17 @@ export default function PantryPage() {
 
   const replace = (updated) => setFoods((list) => list.map((f) => (f.id === updated.id ? updated : f)));
 
-  const changeQty = async (food, change) => replace(await api.patch(`/foods/${food.id}/quantity`, { change }));
+  const changeQty = safe(async (food, change) => replace(await api.patch(`/foods/${food.id}/quantity`, { change })));
 
-  const toggleActive = async (food) => {
+  const toggleActive = safe(async (food) => {
     replace(await api.patch(`/foods/${food.id}/active`, { active: !food.active }));
     notify(food.active ? `${food.brand} ${food.flavor}: wyciszone 🔕` : `${food.brand} ${food.flavor}: znowu na liście 🔔`, 'info');
-  };
+  });
 
-  const rate = async (food, cat, rating) => {
+  const rate = safe(async (food, cat, rating) => {
     replace(await api.put(`/foods/${food.id}/rating`, { cat_id: cat.id, rating }));
     notify(`${cat.name}: ${RATINGS.find((r) => r.value === rating).emoji} zapisane`);
-  };
+  });
 
   const save = async (body) => {
     if (dialog.food) await api.put(`/foods/${dialog.food.id}`, body);
@@ -95,14 +97,15 @@ export default function PantryPage() {
     reload();
   };
 
-  const remove = async (food) => {
+  const remove = safe(async (food) => {
     if (!window.confirm(`Usunąć ${food.brand} ${food.flavor}?`)) return;
     await api.del(`/foods/${food.id}`);
     notify('Usunięto', 'info');
     reload();
-  };
+  });
 
   if (loading) return <LinearProgress />;
+  if (error) return <ErrorState message={error} onRetry={reload} />;
 
   return (
     <>

@@ -1,3 +1,4 @@
+'use client';
 // Formularz dodawania / edycji karmy.
 import { useEffect, useState } from 'react';
 import {

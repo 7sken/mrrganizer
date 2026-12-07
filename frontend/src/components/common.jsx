@@ -1,5 +1,6 @@
+'use client';
 // Wspólne małe komponenty UI
-import { Box, Typography, Card, CardContent, Button } from '@mui/material';
+import { Box, Typography, Card, CardContent, Button, Alert } from '@mui/material';
 import CatFace from './CatFace.jsx';
 
 export function PageHeader({ title, subtitle, action }) {
@@ -38,6 +39,21 @@ export function SectionCard({ title, emoji, children, action, sx }) {
           {action}
         </Box>
         {children}
+      </CardContent>
+    </Card>
+  );
+}
+
+// Komunikat błędu zamiast pustego ekranu (np. gdy serwer nie odpowiada)
+export function ErrorState({ message, onRetry }) {
+  return (
+    <Card>
+      <CardContent sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2, py: 5 }}>
+        <CatFace size={110} mood="sad" />
+        <Alert severity="error" sx={{ fontWeight: 600 }}>
+          {message || 'Nie udało się pobrać danych'}
+        </Alert>
+        {onRetry && <Button variant="contained" onClick={onRetry}>Spróbuj ponownie</Button>}
       </CardContent>
     </Card>
   );

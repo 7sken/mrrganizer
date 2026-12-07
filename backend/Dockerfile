@@ -10,10 +10,10 @@ COPY src ./src
 # Baza SQLite trzymana w wolumenie
 RUN mkdir -p /app/data && chown -R node:node /app/data
 ENV NODE_ENV=production \
-    PORT=3000 \
+    PORT=4000 \
     DB_PATH=/app/data/mrrganizer.db
 
 # Nie uruchamiamy aplikacji jako root
 USER node
-EXPOSE 3000
+EXPOSE 4000
 CMD ["node", "--disable-warning=ExperimentalWarning", "src/server.js"]
