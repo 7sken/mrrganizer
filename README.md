@@ -2,6 +2,16 @@
 
 ![Testy](https://github.com/7sken/mrrganizer/actions/workflows/testy.yml/badge.svg)
 
+## Podział na części
+
+Projekt powstawał etapami w jednym repozytorium – każda część rozbudowuje poprzednią. Szczegółowa lista wymagań każdej części z odnośnikami do kodu:
+
+| Część | Zakres | Gdzie w kodzie | Opis i lista wymagań |
+|---|---|---|---|
+| **1** – Aplikacja i API REST (25 pkt) | API REST w Express, baza SQLite, CRUD, walidacja | [`backend/`](backend) | [docs/czesc-1.md](docs/czesc-1.md) |
+| **2** – Interfejs użytkownika (30 pkt) | Next.js + Material UI, strony, strona dynamiczna `/koty/[id]`, formularze | [`frontend/`](frontend) | [docs/czesc-2.md](docs/czesc-2.md) |
+| **3** – Testy, bezpieczeństwo, uruchomienie (25 pkt) | 72 testy Vitest, `.env`, audyt, wersja produkcyjna, Docker, GitHub Actions | [`backend/tests/`](backend/tests), [`frontend/src/test/`](frontend/src/test), [`.github/`](.github/workflows) | [docs/czesc-3.md](docs/czesc-3.md) |
+
 ## Opis projektu
 
 **Dla kogo:** dla właścicieli kotów, którzy kupują dużo różnych karm i gubią się w tym, co jeszcze jest w szafce, co się kończy i co kot w ogóle lubi.
